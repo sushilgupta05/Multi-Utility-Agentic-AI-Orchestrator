@@ -14,13 +14,19 @@ from meow.models import get_embeddings
 
 def get_vector_store(thread_id: str):
     settings = get_settings()
-    if not settings.pinecone_api_key:
-        raise ConfigurationError("Add PINECONE_API_KEY to use PDF search.")
+    missing = [
+        name for name, value in (
+            ("PINECONE_API_KEY", settings.pinecone_api_key),
+            ("GEMINI_API_KEY", settings.gemini_api_key),
+        ) if not value
+    ]
+    if missing:
+        raise ConfigurationError("Add " + ", ".join(missing) + " to use PDF search.")
     return PineconeVectorStore(
         index_name=settings.pinecone_index_name,
         embedding=get_embeddings(),
         pinecone_api_key=settings.pinecone_api_key,
-        namespace=str(thread_id),
+        namespace=f"{thread_id}-gemini2",
     )
 
 
